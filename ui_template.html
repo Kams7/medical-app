@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg-main: #f4f7f6;
+    --card-bg: #ffffff;
+    --primary: #6366f1;
+    --primary-light: #e0e7ff;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --danger: #f43f5e;
+    --danger-light: #ffe4e6;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --radius: 16px;
+    --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: transparent;
+    color: var(--text-dark);
+    padding: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* --- FONTS --- */
+  .comic-font {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif !important;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* --- ANIMATIONS --- */
+  @keyframes slideUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .animated-card {
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+
+  /* --- MAIN LAYOUT --- */
+  .main { max-width: 900px; margin: 0 auto; padding-bottom: 40px; }
+
+  /* --- HEADERS --- */
+  .section-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+    background: #fff; padding: 16px 20px; border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+  .section-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .section-title { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+  .section-desc { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+
+  .score-bar {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white; border-radius: var(--radius); padding: 20px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 20px; box-shadow: var(--shadow-hover);
+  }
+  .score-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+  .score-circle-inner { width: 50px; height: 50px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--primary); }
+  .score-num { font-size: 20px; font-weight: 900; line-height: 1; }
+  .score-info { flex: 1; }
+  .score-title { font-size: 18px; font-weight: 800; }
+  .score-sub { font-size: 13px; opacity: 0.9; font-weight: 600; }
+  .btn-reset { background: rgba(255,255,255,0.2); color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+  .btn-reset:active { transform: scale(0.95); }
+
+  /* --- CARDS --- */
+  .card {
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow-soft); margin-bottom: 24px;
+    border: 2px solid transparent; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  @media (hover: hover) { .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); } }
+  
+  .card-top { padding: 24px; border-bottom: 1px solid #f1f5f9; }
+  .card-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .badge { font-size: 11px; font-weight: 900; text-transform: uppercase; padding: 4px 10px; border-radius: 8px; }
+  .badge-mcq { background: var(--primary-light); color: var(--primary); }
+  .badge-essay { background: var(--success-light); color: var(--success); }
+  .question-text { font-size: 18px; color: var(--text-dark); margin-bottom: 16px; }
+
+  /* --- IMAGES --- */
+  .image-container { margin: 0 24px 20px 24px; border-radius: 12px; overflow: hidden; }
+  .actual-image { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .img-placeholder {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9); border: 2px dashed #cbd5e1;
+    border-radius: 12px; padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 600;
+  }
+  .img-placeholder span { display: block; font-size: 28px; margin-bottom: 8px; }
+
+  /* --- OPTIONS (MCQ) --- */
+  .options-grid { padding: 20px 24px; display: grid; gap: 12px; }
+  .opt-btn {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 12px;
+    background: #fff; cursor: pointer; text-align: left; transition: all 0.2s; font-size: 16px; color: var(--text-dark);
+  }
+  @media (hover: hover) { .opt-btn:hover:not(.disabled) { border-color: var(--primary); background: var(--primary-light); } }
+  .opt-btn:active:not(.disabled) { transform: scale(0.98); }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-light); color: var(--success); }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: var(--danger); }
+  .opt-btn.disabled { pointer-events: none; }
+  .opt-letter { min-width: 30px; height: 30px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; font-family: 'Nunito', sans-serif; }
+  .opt-btn.correct .opt-letter { background: var(--success); color: #fff; }
+  .opt-btn.wrong .opt-letter { background: var(--danger); color: #fff; }
+
+  /* --- EXPLANATIONS --- */
+  .card-footer { padding: 16px 24px 24px; display: flex; align-items: center; gap: 12px; }
+  .action-btn { padding: 10px 20px; border-radius: 10px; border: 2px solid #e2e8f0; background: transparent; font-weight: 800; color: var(--text-muted); cursor: pointer; transition: all 0.2s; font-family: 'Nunito', sans-serif; }
+  .action-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+
+  .exp-box { margin: 0 24px 24px; padding: 20px; border-radius: 12px; background: #fffbeb; border: 2px solid #fde68a; display: none; }
+  .exp-box.show { display: block; animation: slideUp 0.3s ease-out forwards; }
+  .exp-label { font-size: 12px; font-weight: 900; text-transform: uppercase; color: #d97706; margin-bottom: 8px; font-family: 'Nunito', sans-serif; }
+  .exp-text { font-size: 16px; color: #92400e; }
+
+  /* --- ESSAY SPECIFIC --- */
+  .essay-header { cursor: pointer; padding: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .essay-toggle { width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: transform 0.3s; }
+  .essay-body { display: none; border-top: 2px dashed #e2e8f0; padding-bottom: 24px; }
+  .card.open .essay-body { display: block; animation: slideUp 0.3s ease-out forwards; }
+  .card.open .essay-toggle { transform: rotate(180deg); background: var(--primary-light); color: var(--primary); }
+  .answer-text { padding: 24px; font-size: 16px; color: var(--text-dark); }
+
+  @media (max-width: 600px) {
+    .section-header, .score-bar { flex-direction: column; text-align: center; }
+    .options-grid, .card-top, .card-footer, .answer-text, .essay-header { padding: 16px; }
+    .question-text { font-size: 16px; }
+    .opt-btn { font-size: 14px; padding: 12px; }
+    .exp-box, .image-container { margin: 0 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="main" id="app-container"></main>
+
+<script>
+  // Safe initialization
+  let MODE = '__INJECT_MODE__'; 
+  let DATA = [];
+  let mcqState = [];
+  const container = document.getElementById('app-container');
+
+  try {
+    // Attempt to parse injected data
+    const rawData = __INJECT_DATA__;
+    if (Array.isArray(rawData)) DATA = rawData;
+    
+    // --- UTILITY: SMART TEXT FORMATTER ---
+    function formatAnswer(ans) {
+      if (!ans) return "No answer provided.";
+      
+      // If it's a string, convert Markdown **bold** to HTML and \n to line breaks
+      if (typeof ans === 'string') {
+        return ans
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+      } 
+      
+      // If it's an Array of objects (like your second HTML example)
+      if (Array.isArray(ans)) {
+        return ans.map(block => {
+          let bullets = Array.isArray(block.bullets) ? block.bullets.map(b => `<br/>• ${b}`).join('') : '';
+          return `<strong>${block.head || ''}</strong>${bullets}<br/><br/>`;
+        }).join('');
+      }
+      
+      return JSON.stringify(ans);
+    }
+
+    // --- UTILITY: SAFE IMAGE RENDERING ---
+    function renderImageSlot(imagePath) {
+      if (typeof imagePath === 'string' && imagePath.trim() !== "") {
+        return `<div class="image-container"><img src="${imagePath}" class="actual-image" alt="Question Image"/></div>`;
+      }
+      return `
+        <div class="image-container">
+          <div class="img-placeholder">
+            <span>🖼️</span>
+            To add an image here, add <code>"image_path": "your_image_url.jpg"</code> to this question in your JSON file.
+          </div>
+        </div>`;
+    }
+
+    // --- UTILITY: RENDER HEADER ---
+    function renderHeader(icon, title, desc, count, isMcq) {
+      const badgeColor = isMcq ? 'var(--primary)' : 'var(--success)';
+      const badgeBg = isMcq ? 'var(--primary-light)' : 'var(--success-light)';
+      return `
+        <div class="section-header animated-card">
+          <div class="section-icon" style="background:${badgeBg}; color:${badgeColor}">${icon}</div>
+          <div style="flex:1">
+            <div class="section-title">${title}</div>
+            <div class="section-desc">${desc}</div>
+          </div>
+          <span class="badge" style="background:${badgeBg}; color:${badgeColor}; font-size: 14px;">${count} Questions</span>
+        </div>`;
+    }
+
+    // --- MAIN RENDER LOGIC ---
+    if (MODE === 'MCQs') {
+      mcqState = Array(DATA.length).fill(null);
+      let html = renderHeader('🎯', 'Interactive MCQs', 'Tap an option to check your knowledge.', DATA.length, true);
+      
+      html += `
+        <div class="score-bar">
+          <div class="score-circle" id="score-circle"><div class="score-circle-inner"><span class="score-num" id="score-num">0</span></div></div>
+          <div class="score-info">
+            <div class="score-title" id="score-title">Ready to begin!</div>
+            <div class="score-sub" id="score-sub">0 / ${DATA.length} Correct</div>
+          </div>
+          <button class="btn-reset" onclick="resetAllMCQ()">↺ Restart</button>
+        </div>
+        <div id="mcq-container"></div>`;
+      
+      container.innerHTML = html;
+      renderMCQList();
+      
+    } else {
+      // Configure Category Meta-Data Safely
+      let configs = {
+        'Short_Essays': { icon: '📝', title: 'Short Answer Essays', desc: 'Tap a card to reveal the structured answer.', badge: 'badge-essay', label: 'Short Essay' },
+        'Long_Essays': { icon: '📄', title: 'Long Essays', desc: 'Comprehensive answers and clinical correlations.', badge: 'badge-essay', label: 'Long Essay' },
+        'Reasoning': { icon: '🧠', title: 'Clinical Reasoning', desc: 'The "why" behind the anatomy.', badge: 'badge-essay', label: 'Reasoning' }
+      };
+      
+      // Fallback config if MODE doesn't exactly match
+      let config = configs[MODE] || { icon: '📚', title: 'Study Module', desc: 'Review the details below.', badge: 'badge-essay', label: 'Module' };
+
+      let html = renderHeader(config.icon, config.title, config.desc, DATA.length, false);
+      
+      html += DATA.map((q, i) => {
+        let answerHTML = formatAnswer(q.answer);
+        let imgHTML = renderImageSlot(q.image_path);
+
+        return `
+        <div class="card animated-card" id="card-${i}" style="animation-delay: ${i * 0.1}s">
+          <div class="essay-header" onclick="toggleEssay(${i})">
+            <div style="flex:1; padding-right:16px;">
+              <div class="card-meta"><span class="badge ${config.badge}">${config.label}</span></div>
+              <div class="question-text comic-font">${q.question || 'Missing Question'}</div>
+            </div>
+            <div class="essay-toggle" id="toggle-${i}">▼</div>
+          </div>
+          <div class="essay-body">
+            ${imgHTML}
+            <div class="answer-text comic-font">${answerHTML}</div>
+            ${q.mnemonic ? `<div class="exp-box show" style="margin-top:0;"><div class="exp-label">⚡ Mnemonic</div><div class="exp-text comic-font">${q.mnemonic}</div></div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      
+      container.innerHTML = html;
+    }
+
+    // --- INTERACTIVE FUNCTIONS ---
+    function renderMCQList() {
+      const c = document.getElementById('mcq-container');
+      c.innerHTML = DATA.map((q, i) => {
+        const letters = ['A','B','C','D'];
+        const opts = (q.options || []).map((o, j) => `
+          <button class="opt-btn" id="opt-${i}-${j}" onclick="selectOpt(${i}, ${j})">
+            <span class="opt-letter">${letters[j]}</span>
+            <span class="comic-font">${o}</span>
+          </button>`).join('');
+        
+        let imgHTML = renderImageSlot(q.image_path);
+
+        return `
+        <div class="card animated-card" style="animation-delay: ${i * 0.1}s">
+          <div class="card-top">
+            <div class="card-meta"><span class="badge badge-mcq">MCQ ${i+1}</span></div>
+            <div class="question-text comic-font">${q.question || ''}</div>
+          </div>
+          ${imgHTML}
+          <div class="options-grid" id="opts-${i}">${opts}</div>
+          <div class="card-footer">
+            <button class="action-btn" id="reveal-btn-${i}" onclick="toggleExplanation(${i})">💡 View Explanation</button>
+          </div>
+          <div class="exp-box" id="exp-${i}"><div class="exp-label">💡 Explanation</div><p class="exp-text comic-font">${q.explanation || 'No explanation provided.'}</p></div>
+        </div>`;
+      }).join('');
+    }
+
+    window.selectOpt = function(qi, oi) {
+      const q = DATA[qi];
+      const isCorrect = q.options[oi] === q.correct_option;
+      mcqState[qi] = isCorrect ? 'correct' : 'wrong';
+
+      const opts = document.querySelectorAll(`#opts-${qi} .opt-btn`);
+      opts.forEach((btn, j) => {
+        btn.classList.add('disabled');
+        if (q.options[j] === q.correct_option) {
+          btn.classList.add('correct');
+        } else if (j === oi && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      const expBox = document.getElementById(`exp-${qi}`);
+      const expBtn = document.getElementById(`reveal-btn-${qi}`);
+      expBox.classList.add('show');
+      expBtn.classList.add('active');
+      expBtn.textContent = 'Hide Explanation';
+      updateScore();
+    }
+
+    window.toggleExplanation = function(i) {
+      const box = document.getElementById(`exp-${i}`);
+      const btn = document.getElementById(`reveal-btn-${i}`);
+      box.classList.toggle('show');
+      btn.classList.toggle('active');
+      btn.textContent = box.classList.contains('show') ? 'Hide Explanation' : '💡 View Explanation';
+    }
+
+    window.resetAllMCQ = function() {
+      mcqState.fill(null);
+      renderMCQList();
+      updateScore();
+    }
+
+    window.toggleEssay = function(i) {
+      const card = document.getElementById(`card-${i}`);
+      card.classList.toggle('open');
+    }
+
+    function updateScore() {
+      const correct = mcqState.filter(s => s === 'correct').length;
+      const attempted = mcqState.filter(s => s !== null).length;
+      
+      document.getElementById('score-num').textContent = correct;
+      document.getElementById('score-sub').textContent = `${correct} / ${DATA.length} Correct`;
+      
+      const title = document.getElementById('score-title');
+      if (correct === DATA.length) title.textContent = 'Flawless! 🎉';
+      else if (attempted === DATA.length) title.textContent = 'Quiz Complete!';
+      else if (attempted > 0) title.textContent = 'Keep it up! 🔥';
+      else title.textContent = 'Ready to begin!';
+    }
+
+  } catch (error) {
+    // If anything fails (data parsing, unexpected JSON format), show exact error on screen
+    container.innerHTML = `
+      <div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:24px; border-radius:12px; margin-top: 20px;">
+        <h3 style="margin-bottom:8px; font-weight:800;">⚠️ UI Rendering Error</h3>
+        <p style="font-family:monospace; background:white; padding:12px; border-radius:8px;">${error.message}</p>
+        <p style="margin-top:12px; font-size:14px;">Please check your JSON formatting.</p>
+      </div>`;
+    console.error(error);
+  }
+</script>
+</body>
+</html>
